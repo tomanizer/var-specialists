@@ -1,0 +1,4 @@
+include AGENTS.md CLAUDE.md .github/workflows/ci.yml
+include tests/*.py
+include evals/*.py evals/README.md
+recursive-include docs *.md *.py *.csv

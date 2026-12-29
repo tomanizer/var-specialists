@@ -1,75 +1,71 @@
 # VaR Specialist Agents
 
-Asset-class-specific VaR specialist agents for market risk quantitative development.
+Editable methodology prompts for market risk analysts and quantitative
+developers. Start with [README.md](README.md) and the [alpha checks](docs/alpha.md).
 
-## Build & Run
+## Build and run
+
+Python 3.11+. The source checkout runs without a build step or database.
 
 ```bash
-pip install anthropic
-export ANTHROPIC_API_KEY=sk-ant-...
-
-# Interactive CLI (auto-routes by query)
-python core/var_specialist_agent.py
-
-# Fixed asset class
-python core/var_specialist_agent.py rates
-python core/var_specialist_agent.py credit
+python3 core/var_specialist_agent.py rates --example
+python3 core/var_specialist_agent.py --route "CDS index tranche"
+python3 core/var_specialist_agent.py credit --show-prompt
+python3 -m unittest discover -v
+python3 -m evals.pilot
 ```
 
-No build step. No database. Single dependency (`anthropic`).
+`python3 -m pip install .` installs the library and `var-specialists` CLI.
+Chat has one direct dependency, `anthropic`, installed with
+`python3 -m pip install '.[chat]'`. Run `python3 -m unittest tests.sdk_contract -v`
+for the offline SDK tests. The interactive CLI is
+`python3 core/var_specialist_agent.py [desk]`. Submitting questions and running
+the pilot with `--live` send data externally and may incur charges.
 
 ## Architecture
 
-```
-core/
-  base_system_prompt.md       # Shared VaR foundations inherited by all agents
-  var_specialist_agent.py     # Agent module: routing, prompt composition, LLM calls
-asset_class/
-  rates_var_specialist.md     # IR: yield curves, DV01, swaptions, GIRR
-  equities_var_specialist.md  # Equity: factor models, vol surface, dispersion
-  fx_var_specialist.md        # FX: spot, NDF, barriers, EM regimes, peg risk
-  commodities_var_specialist.md  # Commod: term structure, basis, seasonality
-  credit_var_specialist.md    # Credit: CDS, tranches, default, migration, DRC
-  cross_asset_var_specialist.md  # Portfolio: aggregation, diversification, correlation
-```
+- `core/base_system_prompt.md` holds shared methodology and response guidance.
+  Each file in `asset_class/` adds only the desk's differentiated material.
+  Rates and Cross-Asset are the pilot desks. Equities, FX, Commodities and
+  Credit are experimental.
+- `core/var_specialist_agent.py` loads the base and exactly one overlay.
+  `VarSpecialistAgent` owns one conversation. Auto locks on the first successful
+  turn until reset. `VarAgentRouter` starts a fresh session per request.
+- `core/routing.py` handles deterministic keyword and product matching.
+  Preserve the three examples below. Add regression cases for overlaps,
+  ambiguity and ordinary words when changing keywords.
+- `core/cli.py` handles the CLI and `core/examples/` contains offline reviews.
+  `core/provider.py` imports the optional SDK only on a chat request.
+- `pyproject.toml` installs `core/` as `var_specialists` and `asset_class/`
+  as its overlay subpackage. Both use the canonical Markdown. Verify
+  installed files from outside the checkout using `tests/installed_smoke.py`.
 
-Each agent's system prompt = `base_system_prompt.md` + one overlay from `asset_class/`.
-The `VarSpecialistAgent` class composes these at runtime. `VarAgentRouter` maintains
-a pool of specialists and routes queries by keyword detection.
-
-## Code Conventions
-
-- Python 3.11+. Functional style. Dataclasses for config, no deep class hierarchies.
-- Type hints on all function signatures.
-- numpy/scipy/pandas for numerical code. No unnecessary dependencies.
-- System prompts are markdown files on disk, never inline strings.
-- API keys from environment variables only. Never committed.
-
-## Testing
-
-No formal test suite yet. To verify routing:
 ```python
-from core.var_specialist_agent import route_query, AssetClass
+from core.var_specialist_agent import AssetClass, route_query
+
 assert route_query("key rate DV01 for a swap book") == AssetClass.RATES
 assert route_query("crack spread VaR") == AssetClass.COMMODITIES
 assert route_query("CDS index tranche") == AssetClass.CREDIT
 ```
 
-## Key Design Decisions
+## Conventions
 
-1. System prompts are the agent — not code. The Python module is thin plumbing.
-2. Split by asset class because risk teams are organised that way: rates, equities, FX, commodities, credit.
-3. Auto-routing locks the overlay on the first question in a conversation to avoid context-switching mid-dialogue.
-4. RAG is optional and not required for standard VaR methodology — frontier LLMs know this domain well.
-5. Base prompt carries shared methodology and behavioural rules. Overlays carry only genuinely differentiated asset-class material.
+- Prefer functions, typed signatures, dataclasses for configuration and
+  `pathlib` for files. Keep the client thin. Use NumPy, SciPy or pandas only
+  where numerical work warrants them.
+- Keep system prompts in editable Markdown files. State units, signs and
+  conventions precisely. Check material numerical edits with a worked example.
+  Link regulatory claims to the applicable version and paragraph.
+- Read API keys from the environment only. Use synthetic cases. Keep
+  credentials and pilot outputs out of version control. Keep CI offline
+  with respect to inference.
 
-## Domain Glossary
+## Glossary
 
-- VaR: Value at Risk — quantile of the P&L distribution
-- ES/CVaR/ETL: Expected Shortfall / Conditional VaR / Expected Tail Loss
-- FRTB: Fundamental Review of the Trading Book (Basel III.1)
-- IMA / SA-TB: Internal Models Approach / Standardised Approach
-- GIRR/CSR/EQ/COM/FX: FRTB risk classes
-- DV01/KR01/CS01: Basis point sensitivities (rates, key rate, credit spread)
-- HS/FHS/MC: Historical Simulation / Filtered HS / Monte Carlo
-- RFET/NMRF: Risk Factor Eligibility Test / Non-Modellable Risk Factor
+VaR is Value at Risk, a quantile of loss. ES is Expected Shortfall.
+HS, FHS and MC mean historical simulation, filtered historical simulation
+and Monte Carlo. DV01, KR01 and CS01 measure basis point sensitivities.
+FRTB is the Fundamental Review of the Trading Book. IMA and SA distinguish
+internal models and standardised approaches. GIRR, CSR, EQ, COM and FX are
+market risk classes. RFET is the risk factor eligibility test and NMRF means
+non-modellable risk factor.
