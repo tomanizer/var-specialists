@@ -4,6 +4,9 @@ Investigate a surprising Value at Risk (VaR) result. The kit combines shared
 risk methodology with a desk-specific Markdown prompt. Start with two worked
 examples, inspect the instructions offline or ask for a review using Claude.
 
+Read the [project overview](docs/project-overview.md) for the design, risk
+methodology, three worked cases and guidance on when to use other tools.
+
 **Alpha · 0.1.0a1.** Rates and Cross-Asset are ready for a practitioner pilot.
 Equities, FX, Commodities and Credit are experimental. Model answers have yet to
 be evaluated. Check calculations independently. The kit cannot value a portfolio,
