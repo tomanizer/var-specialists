@@ -67,3 +67,32 @@ win more often than it lost against either control. `RETEST` means it cleared
 this small screen. Repeat on unseen paraphrases and review disagreements
 before making any claim about answer quality. Keep local results under the
 ignored `pilot-runs/` directory.
+
+## Do the model names help?
+
+This is a separate review from the eight-case pilot. The [offline request
+tests](../tests/test_prompts.py) use six questions that describe a problem
+without naming a model. They check that the right methods reach the provider.
+They cannot establish whether the model uses those methods well.
+
+For a practitioner review, keep the desk, question, model settings and shared
+prompt fixed. Compare the current overlay with a copy that omits the method
+names while retaining the explanations. Use fresh sessions and hide the
+variant from the reviewer. Score the reasoning and proposed check. Merely
+repeating a name earns no credit.
+
+| Desk | What a useful answer would investigate |
+| --- | --- |
+| Rates | How alternative rate paths change the decision to exercise a Bermudan swaption on each exercise date. |
+| Equities | Whether the simulated stock can gap on the earnings date and how that changes the tail. |
+| FX | Whether a one-off devaluation or a persistent regime change is plausible and whether the barrier was crossed. |
+| Commodities | How a temporary winter gas spike affects front and deferred months differently. |
+| Credit | Whether downgrades and clustered defaults are counted consistently and where the tranche starts taking losses. |
+| Cross-Asset | How often the desks lose together in the tail when their individual loss distributions are held fixed. |
+
+Include a simple control such as “What does DV01 measure?” to check that the
+specialist can still answer directly. To assess the whole rewrite separately,
+compare against the [original prompts](https://github.com/tomanizer/var-specialists/tree/8a70d95a181322752806a25a5ba05c6fb7cd9ff1/asset_class)
+and the [shortened prompts](https://github.com/tomanizer/var-specialists/tree/25a3ffd3ff3a5774848d445394a74d7ea557be35/asset_class).
+Those revisions also differ in technical content, so a change in performance
+cannot be attributed to names alone.

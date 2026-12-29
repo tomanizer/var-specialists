@@ -9,6 +9,26 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class MethodologyTests(TestCase):
+    def test_common_methods_are_named_in_the_shared_prompt(self) -> None:
+        base = (ROOT / "core/base_system_prompt.md").read_text(encoding="utf-8")
+        methods = (
+            "RiskMetrics",
+            "Ledoit-Wolf",
+            "DCC-GARCH",
+            "Boudoukh-Richardson-Whitelaw",
+            "Hull-White",
+            "Mersenne Twister",
+            "Sobol",
+            "Halton",
+            "importance sampling",
+            "Kupiec",
+            "Christoffersen",
+            "Berkowitz",
+            "McNeil-Frey",
+            "Acerbi-Szekely",
+        )
+        self.assertEqual([name for name in methods if name not in base], [])
+
     def test_shared_prompt_states_loss_tail_and_discrete_shortfall(self) -> None:
         base = (ROOT / "core/base_system_prompt.md").read_text(encoding="utf-8")
         for term in ("L = −X", "−μ", "max(L − q, 0)", "jurisdiction", "reporting date"):
@@ -37,6 +57,18 @@ class MethodologyTests(TestCase):
         self.assertNotIn("shift vol surface up/down", rates)
         example = (ROOT / "core/examples/rates.md").read_text(encoding="utf-8")
         self.assertIn(f"−USD {25_000 * 8:,}", example)
+
+    def test_credit_tranche_example_distinguishes_the_two_notionals(self) -> None:
+        credit = (ROOT / "asset_class/credit_var_specialist.md").read_text(encoding="utf-8")
+        # Independently calculate the loss as the difference of two equity tranche losses.
+        attachment, detachment, loss = 3, 7, 5
+        pool_points = min(loss, detachment) - min(loss, attachment)
+        share = pool_points / (detachment - attachment)
+        self.assertIn(
+            f"{loss}% pool loss, the {attachment}%–{detachment}% tranche absorbs "
+            f"{pool_points}% of pool notional or {share:.0%} of tranche notional",
+            credit,
+        )
 
     def test_portfolio_example_reconciles_without_subadditivity_assumption(self) -> None:
         cross = (ROOT / "asset_class/cross_asset_var_specialist.md").read_text(encoding="utf-8")

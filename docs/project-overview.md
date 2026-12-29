@@ -24,14 +24,23 @@ need consistent definitions of loss and confidence, but each needs a
 different first question.
 
 The project puts shared conventions in [one Markdown file](../core/base_system_prompt.md)
-and desk-specific questions in [six shorter files](../asset_class/). A
+and desk-specific methods and questions in [six specialist files](../asset_class/). A
 specialist is a set of instructions for the same underlying language model.
 Each request uses **one desk**. There is no separate training, panel of
 agents or automatic search of bank policy.
 
-The central hypothesis is that desk-specific questions help the same
-model catch mistakes it would miss with general instructions alone.
-The pilot is designed to test that claim.
+**Model names have a job inside each prompt.** The router sees a question
+about a single stock gapping on earnings and selects Equities. Even if the
+analyst names no model, the [Equities prompt](../asset_class/equities_var_specialist.md)
+invites a comparison of continuous price moves, Heston stochastic volatility
+and Merton jumps. A useful review might ask whether the simulation puts
+the gap on the scheduled event date. In [Cross-Asset](../asset_class/cross_asset_var_specialist.md),
+Merton points to a different question about leverage, equity and credit.
+
+The hypothesis is that these prompts help a model recognise the relevant
+mechanism and suggest a better check. The [request tests](../tests/test_prompts.py)
+verify which instructions reach the provider. Assessing the answers requires
+a separate [practitioner comparison](../evals/README.md).
 
 | Desk | Typical review question | Maturity |
 | --- | --- | --- |

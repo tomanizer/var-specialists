@@ -10,6 +10,53 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PromptTests(TestCase):
+    def test_questions_without_model_names_send_the_desk_specific_methods(self) -> None:
+        # Inspect the actual system argument. Moving these cues into the shared
+        # prompt or the routing dictionary would lose their desk-specific meaning.
+        cases = (
+            (
+                var.AssetClass.RATES,
+                "How can I test early exercise on a Bermudan swaption?",
+                ("Hull-White", "HJM", "LMM", "SABR", "Cornish-Fisher", "Johnson"),
+            ),
+            (
+                var.AssetClass.EQUITIES,
+                "Our single stock book gaps on earnings. What might the simulation miss?",
+                ("CAPM", "Fama-French", "Barra", "Axioma", "GBM", "Heston", "Merton jump"),
+            ),
+            (
+                var.AssetClass.FX,
+                "How should we stress a peg break on an FX barrier book?",
+                ("GBM", "Heston", "local-stochastic", "Poisson", "Markov", "DCC-GARCH"),
+            ),
+            (
+                var.AssetClass.COMMODITIES,
+                "Could a winter natural gas spike move the front month more than next summer?",
+                ("Schwartz", "Samuelson", "PCA", "Poisson", "t-copula", "empirical copula"),
+            ),
+            (
+                var.AssetClass.CREDIT,
+                "How do downgrades and clustered defaults affect a CDS index tranche?",
+                ("Gaussian copula", "t-copula", "Markov", "migration", "base correlation"),
+            ),
+            (
+                var.AssetClass.CROSS_ASSET,
+                "How do we test diversification when two desks rarely lose together?",
+                ("DCC-GARCH", "regime-switching", "vine copula", "Merton", "Higham", "Stambaugh"),
+            ),
+        )
+        base = var.BASE_PROMPT_PATH.read_text(encoding="utf-8")
+        router = var.VarAgentRouter()
+        with patch.object(var, "call_claude", return_value="stub") as send:
+            for desk, question, methods in cases:
+                with self.subTest(desk=desk):
+                    router.ask(question)
+                    self.assertEqual(router.last_route, desk)
+                    system = send.call_args.kwargs["system"]
+                    overlay = system.removeprefix(base).casefold()
+                    missing = [name for name in methods if name.casefold() not in overlay]
+                    self.assertEqual(missing, [])
+
     def test_each_desk_loads_base_and_only_its_own_overlay(self) -> None:
         base = (ROOT / "core/base_system_prompt.md").read_text(encoding="utf-8")
         for desk in var.AssetClass:

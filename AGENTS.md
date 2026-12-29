@@ -28,6 +28,11 @@ the pilot with `--live` send data externally and may incur charges.
   Each file in `asset_class/` adds only the desk's differentiated material.
   Rates and Cross-Asset are the pilot desks. Equities, FX, Commodities and
   Credit are experimental.
+- The prompts are the specialists. Preserve named models, products and desk
+  examples when editing them. They guide the model even when the analyst
+  omits the technical terms. Pair each method with the problem it helps
+  diagnose and a check on its assumptions. Keep routing keywords separate.
+  Check representative requests with `python3 -m unittest tests.test_prompts`.
 - `core/var_specialist_agent.py` loads the base and exactly one overlay.
   `VarSpecialistAgent` owns one conversation. Auto locks on the first successful
   turn until reset. `VarAgentRouter` starts a fresh session per request.
