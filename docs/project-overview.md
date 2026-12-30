@@ -29,6 +29,13 @@ specialist is a set of instructions for the same underlying language model.
 Each request uses **one desk**. There is no separate training, panel of
 agents or automatic search of bank policy.
 
+**The role guides what to investigate first.** Each specialist works as a
+senior quantitative risk analyst. For a foreign bond that loses money despite
+a hedge, Rates might start with the curve and tenor exposures, Credit with
+the issuer spread and FX with the translation into reporting currency.
+On follow-ups the specialist keeps its perspective, explains material links
+to other desks and identifies any expertise or evidence it still needs.
+
 **Model names have a job inside each prompt.** The router sees a question
 about a single stock gapping on earnings and selects Equities. Even if the
 analyst names no model, the [Equities prompt](../asset_class/equities_var_specialist.md)

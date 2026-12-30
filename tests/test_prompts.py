@@ -10,6 +10,18 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PromptTests(TestCase):
+    def test_shared_role_sets_the_standard_for_all_specialists(self) -> None:
+        base = var.BASE_PROMPT_PATH.read_text(encoding="utf-8")
+        for cue in (
+            "senior quantitative risk analyst",
+            "front-office quant",
+            "model validation",
+            "including follow-ups",
+            "within your expertise",
+        ):
+            with self.subTest(cue=cue):
+                self.assertIn(cue, base)
+
     def test_questions_without_model_names_send_the_desk_specific_methods(self) -> None:
         # Inspect the actual system argument. Moving these cues into the shared
         # prompt or the routing dictionary would lose their desk-specific meaning.

@@ -68,6 +68,28 @@ this small screen. Repeat on unseen paraphrases and review disagreements
 before making any claim about answer quality. Keep local results under the
 ignored `pilot-runs/` directory.
 
+## Does the assigned role change the investigation?
+
+This is a separate practitioner exercise. Compare the current prompts with
+[the revision before explicit roles were restored](https://github.com/tomanizer/var-specialists/tree/06745cdb97a798d3ad711fc83bc4a4656eef40aa).
+Both versions contain the same technical methods. Use each revision's shared
+prompt and matching desk file. Hold the model and settings fixed, choose
+the desk explicitly and start each comparison in a fresh session.
+
+> We report in USD. A EUR corporate bond hedged with a rate swap and an FX
+> forward still loses money in stress. What would you check first and why?
+
+Then ask in the same session, “What changes if the currency and interest
+rates move together?” Compare the two versions blind within each desk.
+Look for a justified first check, such as curve and tenor matching in Rates,
+issuer spread exposure in Credit, hedge amounts and translation in FX or
+joint repricing in Cross-Asset. Accept other well-supported choices.
+
+Give credit for keeping the desk's perspective while addressing material
+interactions and recognising missing information. Naming a role earns no
+credit. Flag invented facts or a claim that another desk was consulted.
+Repeat on unseen cases before drawing conclusions about answer quality.
+
 ## Do the model names help?
 
 This is a separate review from the eight-case pilot. The [offline request

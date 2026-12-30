@@ -1,5 +1,6 @@
 """Offline contracts for owned sessions and stateless router requests."""
 
+import re
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
@@ -112,6 +113,23 @@ class ConversationTests(TestCase):
         agent.ask("crack spread VaR")
         self.assertEqual(agent.active_asset_class, AssetClass.COMMODITIES)
         self.assertEqual(agent.get_system_prompt(), self.prompts[-1])
+
+    def test_same_question_keeps_each_desk_role_through_a_cross_market_follow_up(self) -> None:
+        # Hold the questions constant so only the assigned specialist changes.
+        for desk in AssetClass:
+            if desk == AssetClass.AUTO:
+                continue
+            with self.subTest(desk=desk):
+                agent = var.VarSpecialistAgent(desk, self.config)
+                agent.ask("The book is hedged but still loses in stress. What do you check first?")
+                agent.ask("What if FX and rates move together?")
+                first, follow_up = self.prompts[-2:]
+                self.assertEqual(first, follow_up)
+                roles = re.findall(r"^You are an? ([\w-]+) VaR specialist\.", first, re.MULTILINE)
+                self.assertEqual(
+                    [role.casefold().removesuffix("-focused") for role in roles],
+                    [desk.value.replace("_", "-")],
+                )
 
     def test_auto_locks_desk_until_reset(self) -> None:
         agent = var.VarSpecialistAgent(config=self.config)
