@@ -12,9 +12,25 @@ Equities, FX, Commodities and Credit are experimental. Model answers have yet to
 be evaluated. Check calculations independently. The kit cannot value a portfolio,
 approve a model or establish regulatory compliance.
 
+## Where to start
+
+- **In a chat or coding assistant**, [try a first review without Python](docs/usage.md).
+  Use the shared instructions and [one of six specialists](docs/usage.md#choose-a-desk).
+- **In a terminal**, [inspect a worked example offline](#try-a-review-in-one-command)
+  or [ask Claude your own question](#optional-chat).
+- **In a notebook or application**, [install the package](#install-from-this-checkout)
+  and use the [Python API](#python-api) to select a desk and inspect its prompt.
+
 ## Try a review in one command
 
-From the repository root with Python 3.11 or later, run
+If you need a local copy, run these commands with Git installed.
+
+```bash
+git clone https://github.com/tomanizer/var-specialists.git
+cd var-specialists
+```
+
+From the folder containing this README, use Python 3.11 or later.
 
 ```bash
 python3 core/var_specialist_agent.py rates --example
@@ -38,6 +54,10 @@ python3 core/var_specialist_agent.py rates --show-prompt
 ```
 
 ## Install from this checkout
+
+For the console command or Python API, run these commands from the same folder.
+On Windows PowerShell, use `py` for `python3` and `.\.venv\Scripts\Activate.ps1`
+for the activation step.
 
 ```bash
 python3 -m venv .venv
